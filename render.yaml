@@ -1,0 +1,42 @@
+version: "1"
+
+services:
+  - type: web
+    name: dapit-coffee-backend
+    runtime: java
+    plan: free
+    buildCommand: cd backend && mvn -B -DskipTests package
+    startCommand: cd backend && java -jar target/dapit-coffee-backend-1.0.0.jar
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DAPIT_DB_URL
+        sync: false
+      - key: DAPIT_DB_USERNAME
+        sync: false
+      - key: DAPIT_DB_PASSWORD
+        sync: false
+      - key: DAPIT_JWT_SECRET
+        generateValue: true
+      - key: DAPIT_PORT
+        value: 8080
+      - key: DAPIT_RABBIT_ENABLED
+        value: false
+      - key: DAPIT_MAIL_ENABLED
+        value: false
+      - key: DAPIT_STORAGE_PATH
+        value: /opt/render/project/src/uploads
+      - key: DAPIT_CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: dapit-coffee-frontend
+    runtime: static
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_ORIGIN
+        fromService:
+          type: web
+          name: dapit-coffee-backend
+          property: url
