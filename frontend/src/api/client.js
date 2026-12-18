@@ -5,12 +5,14 @@ export const USER_KEY = "dapit_user";
 
 const configuredApiUrl = import.meta.env.VITE_API_URL;
 const apiOrigin = import.meta.env.VITE_API_ORIGIN;
-const apiBaseUrl =
+
+// Shared so HTTP requests and WebSocket URLs always use the same backend.
+export const API_BASE_URL =
   configuredApiUrl ||
   (apiOrigin ? `${apiOrigin.replace(/\/$/, "")}/api` : "http://localhost:8080/api");
 
 export const api = axios.create({
-  baseURL: apiBaseUrl,
+  baseURL: API_BASE_URL,
   headers: { "Content-Type": "application/json" },
   timeout: 20000,
 });

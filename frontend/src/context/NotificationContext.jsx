@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { notificationApi } from "../api/endpoints.js";
+import { API_BASE_URL } from "../api/client.js";
 import { useAuth } from "./AuthContext.jsx";
 
 const NotificationContext = createContext(null);
@@ -43,10 +44,9 @@ export function NotificationProvider({ children }) {
     let reconnect = null;
     let closed = false;
 
-    const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
     const wsBase =
       import.meta.env.VITE_WS_URL ||
-      apiBase.replace(/^http/i, "ws").replace(/\/api\/?$/, "");
+      API_BASE_URL.replace(/^http/i, "ws").replace(/\/api\/?$/, "");
     const url = `${wsBase}/ws/notifications?token=${encodeURIComponent(token)}`;
 
     const connect = () => {
